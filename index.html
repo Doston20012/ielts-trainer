@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IELTS Task 1 — Rustam's Personal Trainer</title>
+<style>
+/* ── DESIGN TOKENS ─────────────────────────────────────── */
+:root {
+  --ink:    #0f0f13;
+  --paper:  #f7f6f2;
+  --mid:    #e2e0d9;
+  --muted:  #8a8880;
+  --accent: #4f46e5;
+  --accent2:#06b6d4;
+  --green:  #10b981;
+  --amber:  #f59e0b;
+  --red:    #ef4444;
+  --card:   #ffffff;
+  --border: #e5e3dc;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+  --r: 14px;
+  --font-display: 'Georgia', serif;
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-mono: 'Courier New', monospace;
+}
+[data-theme="dark"] {
+  --ink:    #f0efe9;
+  --paper:  #0f0f13;
+  --mid:    #1e1e26;
+  --muted:  #6b6a72;
+  --card:   #17171f;
+  --border: #2a2a35;
+  --shadow: 0 2px 16px rgba(0,0,0,.4);
+}
+
+/* ── RESET ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh;transition:background .3s,color .3s;font-size:15px;line-height:1.6}
+img{max-width:100%}
+button{cursor:pointer;border:none;font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+/* ── LAYOUT ────────────────────────────────────────────── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);padding:24px 0;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s}
+.sidebar-brand{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.sidebar-brand h1{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:-.3px}
+.sidebar-brand p{font-size:11px;color:var(--muted);margin-top:2px}
+.nav-section{padding:8px 12px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{color:var(--ink);background:var(--mid);border-left-color:var(--border)}
+.nav-item.active{color:var(--accent);background:rgba(79,70,229,.08);border-left-color:var(--accent);font-weight:600}
+.nav-item .icon{font-size:15px;width:18px;text-align:center}
+.main{margin-left:240px;flex:1;padding:32px;max-width:1100px}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:16px}
+  .menu-btn{display:flex!important}
+}
+
+/* ── HEADER ────────────────────────────────────────────── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:12px;flex-wrap:wrap}
+.page-title{font-size:22px;font-weight:700;color:var(--ink);font-family:var(--font-display)}
+.page-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.menu-btn{display:none;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:16px;color:var(--ink)}
+.theme-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:14px;color:var(--ink);transition:all .2s}
+.theme-btn:hover{background:var(--mid)}
+
+/* ── CARDS ─────────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-head .card-title{margin-bottom:0}
+
+/* ── GRID ──────────────────────────────────────────────── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}}
+
+/* ── STAT CARDS ─────────────────────────────────────────── */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-bar,var(--accent))}
+.stat-num{font-size:28px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:4px;font-family:var(--font-display)}
+.stat-label{font-size:12px;color:var(--muted);font-weight:500}
+.stat-change{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+
+/* ── BUTTONS ────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;transition:all .2s;border:1.5px solid transparent}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#4338ca;transform:translateY(-1px)}
+.btn-secondary{background:var(--mid);color:var(--ink);border-color:var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-ghost{background:transparent;color:var(--muted);border-color:var(--border)}
+.btn-ghost:hover{background:var(--mid);color:var(--ink)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-lg{padding:12px 24px;font-size:14px}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* ── BADGES ─────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-red{background:rgba(239,68,68,.1);color:var(--red)}
+.badge-amber{background:rgba(245,158,11,.1);color:var(--amber)}
+.badge-green{background:rgba(16,185,129,.1);color:var(--green)}
+.badge-blue{background:rgba(79,70,229,.1);color:var(--accent)}
+.badge-cyan{background:rgba(6,182,212,.1);color:var(--accent2)}
+
+/* ── PROGRESS ───────────────────────────────────────────── */
+.progress-bar{height:7px;background:var(--mid);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px;transition:width .5s ease;background:var(--accent)}
+.progress-fill.green{background:var(--green)}
+.progress-fill.amber{background:var(--amber)}
+.progress-fill.red{background:var(--red)}
+
+/* ── XP BAR ──────────────────────────────────────────────── */
+.xp-bar-wrap{background:var(--mid);border-radius:12px;height:10px;overflow:hidden;position:relative}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:12px;transition:width .6s ease}
+
+/* ── TABS ───────────────────────────────────────────────── */
+.tabs{display:flex;gap:4px;background:var(--mid);padding:4px;border-radius:10px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:7px 15px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:transparent}
+.tab.active{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ── EXERCISE CARDS ─────────────────────────────────────── */
+.exercise-box{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.exercise-box.correct{border-color:var(--green);background:rgba(16,185,129,.04)}
+.exercise-box.wrong{border-color:var(--red);background:rgba(239,68,68,.04)}
+.exercise-question{font-size:14px;line-height:1.7;margin-bottom:16px;color:var(--ink)}
+.error-text{color:var(--red);text-decoration:line-through;font-weight:600}
+.correct-text{color:var(--green);font-weight:600}
+.highlight-amber{background:rgba(245,158,11,.2);padding:1px 3px;border-radius:3px}
+
+textarea.answer-box{width:100%;min-height:90px;background:var(--mid);border:1.5px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--ink);font-size:13px;line-height:1.6;resize:vertical;transition:border-color .2s}
+textarea.answer-box:focus{outline:none;border-color:var(--accent)}
+input.answer-input{width:100%;background:var(--mid);border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--ink);font-size:13px;transition:border-color .2s}
+input.answer-input:focus{outline:none;border-color:var(--accent)}
+
+/* ── FEEDBACK BOX ────────────────────────────────────────── */
+.feedback-box{border-radius:10px;padding:16px 18px;margin-top:14px;border-left:4px solid var(--accent);background:rgba(79,70,229,.06);font-size:13px;line-height:1.7}
+.feedback-box.green{border-left-color:var(--green);background:rgba(16,185,129,.06)}
+.feedback-box.red{border-left-color:var(--red);background:rgba(239,68,68,.06)}
+.feedback-box.amber{border-left-color:var(--amber);background:rgba(245,158,11,.06)}
+.feedback-label{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;color:var(--muted)}
+
+/* ── ERROR RANK LIST ─────────────────────────────────────── */
+.error-rank-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.error-rank-item:last-child{border-bottom:none}
+.error-rank-num{font-size:18px;font-weight:700;color:var(--accent);width:28px;font-family:var(--font-display)}
+.error-rank-info{flex:1}
+.error-rank-name{font-size:13px;font-weight:600;color:var(--ink)}
+.error-rank-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.error-rank-count{text-align:right}
+.error-count-num{font-size:16px;font-weight:700;color:var(--red)}
+.error-count-label{font-size:10px;color:var(--muted)}
+
+/* ── ACHIEVEMENT CARD ─────────────────────────────────────── */
+.achievement{display:flex;align-items:center;gap:12px;padding:12px;background:var(--mid);border-radius:10px;margin-bottom:8px}
+.achievement-icon{font-size:26px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:10px;flex-shrink:0}
+.achievement-icon.locked{filter:grayscale(1);opacity:.4}
+.achievement-name{font-size:13px;font-weight:600;color:var(--ink)}
+.achievement-desc{font-size:11px;color:var(--muted)}
+
+/* ── STREAK ──────────────────────────────────────────────── */
+.streak-days{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.streak-day{width:32px;height:32px;border-radius:6px;background:var(--mid);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--muted)}
+.streak-day.done{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.streak-day.today{background:var(--green);color:#fff}
+
+/* ── GRAPH AREA ──────────────────────────────────────────── */
+.graph-img-box{background:var(--mid);border-radius:10px;padding:16px;margin-bottom:16px;text-align:center}
+.graph-img-box img{max-height:200px;border-radius:6px}
+.graph-img-box p{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ── BAND SCORE ──────────────────────────────────────────── */
+.band-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+
+/* ── AI FEEDBACK STREAM ──────────────────────────────────── */
+.ai-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.ai-loading .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.ai-loading .dot:nth-child(2){animation-delay:.2s}
+.ai-loading .dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{transform:scale(0.8);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+
+/* ── FILL GAP ────────────────────────────────────────────── */
+.gap-word{display:inline-block;min-width:90px;border-bottom:2px solid var(--accent);padding:1px 6px;margin:0 3px;text-align:center;color:var(--accent);font-weight:600;font-size:13px}
+.gap-input{display:inline-block;min-width:90px;border:none;border-bottom:2px solid var(--accent);background:transparent;color:var(--ink);font-size:13px;padding:1px 4px;margin:0 3px;text-align:center}
+.gap-input:focus{outline:none;border-bottom-color:var(--accent2)}
+
+/* ── NOTIFICATIONS ───────────────────────────────────────── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,.2);font-size:13px;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:18px;margin-right:8px}
+
+/* ── SECTION PAGES ───────────────────────────────────────── */
+.page{display:none}
+.page.active{display:block}
+
+/* ── TABLE STYLES ────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--mid);color:var(--muted);padding:9px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--ink)}
+tr:last-child td{border-bottom:none}
+
+/* ── DIVIDER ─────────────────────────────────────────────── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ── TAGS ────────────────────────────────────────────────── */
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;background:var(--mid);color:var(--muted);margin:2px}
+.tag.active{background:rgba(79,70,229,.15);color:var(--accent)}
+
+/* ── TOOLTIP ─────────────────────────────────────────────── */
+[data-tip]{position:relative;cursor:help}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:5px 10px;border-radius:6px;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1000}
+[data-tip]:hover::after{opacity:1}
+
+/* ── OVERVIEW TEMPLATE ───────────────────────────────────── */
+.overview-template{background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(6,182,212,.05));border:1.5px dashed var(--accent);border-radius:12px;padding:18px;margin-bottom:16px}
+.overview-template p{font-size:13px;line-height:1.8;color:var(--ink)}
+.blank{display:inline-block;min-width:70px;height:18px;background:rgba(79,70,229,.2);border-radius:4px;vertical-align:middle;margin:0 3px}
+
+/* ── VOCAB CARD ──────────────────────────────────────────── */
+.vocab-flip{perspective:600px;cursor:pointer;height:160px}
+.vocab-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.vocab-flip.flipped .vocab-card-inner{transform:rotateY(180deg)}
+.vocab-front,.vocab-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.vocab-front{background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff}
+.vocab-back{background:var(--card);border:1.5px solid var(--border);transform:rotateY(180deg)}
+.vocab-word{font-size:20px;font-weight:700;margin-bottom:6px;font-family:var(--font-display)}
+.vocab-type{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.8px}
+
+/* ── MINI CHART ──────────────────────────────────────────── */
+canvas.mini-chart{max-width:100%;height:120px!important}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h1>✍️ IELTS Task 1</h1>
+    <p>Rustam's Personal Trainer</p>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <a class="nav-item active" onclick="showPage('dashboard')">
+    <span class="icon">🏠</span> Dashboard
+  </a>
+  <a class="nav-item" onclick="showPage('mistakes')">
+    <span class="icon">📊</span> My Mistakes
+  </a>
+  <a class="nav-item" onclick="showPage('progress')">
+    <span class="icon">📈</span> Progress
+  </a>
+
+  <div class="nav-section">Practice</div>
+  <a class="nav-item" onclick="showPage('grammar')">
+    <span class="icon">📐</span> Grammar Lessons
+  </a>
+  <a class="nav-item" onclick="showPage('vocabulary')">
+    <span class="icon">📚</span> Vocabulary Trainer
+  </a>
+  <a class="nav-item" onclick="showPage('errorcorrect')">
+    <span class="icon">🔧</span> Error Correction
+  </a>
+  <a class="nav-item" onclick="showPage('fillgap')">
+    <span class="icon">🔲</span> Fill the Gap
+  </a>
+  <a class="nav-item" onclick="showPage('rewrite')">
+    <span class="icon">✏️</span> Rewrite Sentences
+  </a>
+  <a class="nav-item" onclick="showPage('overview')">
+    <span class="icon">🔭</span> Overview Writing
+  </a>
+
+  <div class="nav-section">Task 1 Tests</div>
+  <a class="nav-item" onclick="showPage('linegraph')">
+    <span class="icon">📉</span> Line Graph
+  </a>
+  <a class="nav-item" onclick="showPage('barchart')">
+    <span class="icon">📊</span> Bar Chart
+  </a>
+  <a class="nav-item" onclick="showPage('piechart')">
+    <span class="icon">🥧</span> Pie Chart
+  </a>
+  <a class="nav-item" onclick="showPage('table')">
+    <span class="icon">📋</span> Table
+  </a>
+  <a class="nav-item" onclick="showPage('mixedtest')">
+    <span class="icon">🎯</span> Mixed Test
+  </a>
+
+  <div class="nav-section">Rewards</div>
+  <a class="nav-item" onclick="showPage('achievements')">
+    <span class="icon">🏆</span> Achievements
+  </a>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <!-- Top bar -->
+  <div class="page-header" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div id="top-xp" style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:12px;color:var(--muted);font-weight:600">LVL <span id="top-level">3</span></span>
+        <div style="width:120px" class="xp-bar-wrap"><div class="xp-bar-fill" id="top-xp-fill" style="width:42%"></div></div>
+        <span style="font-size:12px;color:var(--muted)"><span id="top-xp-val">210</span>/500 XP</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span style="font-size:13px;color:var(--amber);font-weight:700">🔥 <span id="top-streak">7</span> days</span>
+      <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Good day, Rustam 👋</div>
+        <div class="page-sub">Your essays scored Band 4–4.5. Let's fix that systematically.</div>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('mixedtest')">▶ Start Today's Practice</button>
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card" style="--accent-bar:var(--red)">
+        <div class="stat-num">13</div>
+        <div class="stat-label">Errors Found</div>
+        <div class="stat-change down">↑ in your 2 essays</div>
+      </div>
+      <div class="stat-card" style="--accent-bar:var(--amber)">
+        <div class="stat-num">4.25</div>
+        <div class="stat-label">Avg Band Score</div>
+        <div class="stat-change up">Target: 7.0</div>
+      </div>
+      <div class="stat-card" style="--accent-bar:var(--green)">
+        <div class="stat-num">7</div>
+        <div class="stat-label">Day Streak 🔥</div>
+        <div class="stat-change up">Keep going!</div>
+      </div>
+      <div class="stat-card" style="--accent-bar:var(--accent2)">
+        <div class="stat-num">210</div>
+        <div class="stat-label">Total XP</div>
+        <div class="stat-change up">Level 3</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <!-- Essay analysis -->
+      <div class="card">
+        <div class="card-title">📝 Your Essay Analysis</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <span class="badge badge-red">Essay 1: Band 4.5</span>
+          <span class="badge badge-red">Essay 2: Band 4.0</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          Teacher noted: <strong style="color:var(--red)">"Overview: No"</strong>, <strong style="color:var(--red)">"Not complete"</strong>, <strong style="color:var(--red)">"S+V: No"</strong> (Subject + Verb errors).<br><br>
+          You have <strong style="color:var(--ink)">5 critical weakness areas</strong> that are pulling your band score down significantly.
+        </div>
+        <div style="margin-top:14px">
+          <button class="btn btn-secondary btn-sm" onclick="showPage('mistakes')">See full analysis →</button>
+        </div>
+      </div>
+
+      <!-- Top 3 weaknesses -->
+      <div class="card">
+        <div class="card-title">🎯 Top Weaknesses to Fix</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">1. Missing Subject + Verb</span>
+              <span style="color:var(--red);font-weight:700">Critical</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill red" style="width:90%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">2. Weak/Missing Overview</span>
+              <span style="color:var(--red);font-weight:700">Critical</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill red" style="width:85%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">3. Wrong Tense / Verb Form</span>
+              <span style="color:var(--amber);font-weight:700">High</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill amber" style="width:75%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">4. Wrong Task 1 Vocabulary</span>
+              <span style="color:var(--amber);font-weight:700">High</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill amber" style="width:68%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">5. Articles (a/an/the)</span>
+              <span style="color:var(--amber);font-weight:700">High</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill amber" style="width:60%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's exercises -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-head">
+        <div class="card-title">📅 Today's Exercises</div>
+        <span class="badge badge-green">3 of 5 done</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:rgba(16,185,129,.06);border-radius:9px;border:1px solid rgba(16,185,129,.2)">
+          <span style="font-size:18px">✅</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Subject-Verb Agreement Quiz</div><div style="font-size:11px;color:var(--muted)">5 questions • completed</div></div>
+          <span class="badge badge-green">+20 XP</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:rgba(16,185,129,.06);border-radius:9px;border:1px solid rgba(16,185,129,.2)">
+          <span style="font-size:18px">✅</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Overview Writing Practice</div><div style="font-size:11px;color:var(--muted)">Line graph overview • completed</div></div>
+          <span class="badge badge-green">+30 XP</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:rgba(16,185,129,.06);border-radius:9px;border:1px solid rgba(16,185,129,.2)">
+          <span style="font-size:18px">✅</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Error Correction — Your Essay 1</div><div style="font-size:11px;color:var(--muted)">Fix real mistakes • completed</div></div>
+          <span class="badge badge-green">+25 XP</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--mid);border-radius:9px;border:1px solid var(--border);cursor:pointer" onclick="showPage('vocabulary')">
+          <span style="font-size:18px">📚</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Vocabulary Trainer — Trends</div><div style="font-size:11px;color:var(--muted)">20 words • 8 min</div></div>
+          <button class="btn btn-primary btn-sm">Start</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--mid);border-radius:9px;border:1px solid var(--border);cursor:pointer" onclick="showPage('linegraph')">
+          <span style="font-size:18px">📉</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">Line Graph — Full Practice</div><div style="font-size:11px;color:var(--muted)">AI feedback • 20 min</div></div>
+          <button class="btn btn-primary btn-sm">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streak + level -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔥 This Week's Streak</div>
+        <div class="streak-days">
+          <div class="streak-day done">M</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">W</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">F</div>
+          <div class="streak-day done">S</div>
+          <div class="streak-day today">S</div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted)">7-day streak! Don't break it 💪</div>
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ Level Progress</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
+          <div style="font-size:32px;font-weight:700;font-family:var(--font-display);color:var(--accent)">3</div>
+          <div style="font-size:13px;color:var(--muted)">Task 1 Apprentice</div>
+        </div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" style="width:42%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px">
+          <span>210 XP</span><span>500 XP to Level 4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MY MISTAKES PAGE ═══ -->
+  <div id="page-mistakes" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📊 Your Mistake Analysis</div>
+        <div class="page-sub">Ranked by frequency from your 2 submitted essays</div>
+      </div>
+      <span class="band-pill">Current: Band 4.25</span>
+    </div>
+
+    <!-- The two essays -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📝 Your Actual Essays — Annotated</div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchEssayTab('e1',this)">Essay 1: Line Graph</button>
+        <button class="tab" onclick="switchEssayTab('e2',this)">Essay 2: Table (CO₂)</button>
+      </div>
+      <div id="essay-e1">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Hover over red text to see corrections</div>
+        <div style="font-size:13px;line-height:2;background:var(--mid);padding:16px;border-radius:10px">
+          The line graph <span class="error-text" data-tip="Use 'shows' or 'presents' not 'illustrates information'">illustrates information</span> regarding the
+          <span class="error-text" data-tip="'amount' is wrong — percentage of workforce = use 'proportion' or 'percentage'">amount</span> of the Australian workforce in five different industries
+          <span class="error-text" data-tip="Missing article 'the' before '50-year period', also 'for the 50-year period' not 'the'">the 50-year period</span>, from 1962 to 2012.<br><br>
+
+          Overall, it's clear that the highest percentage <span class="error-text" data-tip="Missing verb 'was' — 'the highest percentage WAS in the Services industry'">in Services industries</span>,
+          while the lowest point <span class="error-text" data-tip="Wrong tense and subject-verb: 'has' → 'was recorded in the Mining industry'">has mining industries</span>.<br><br>
+
+          The most <span class="error-text" data-tip="Redundant — you can't say 'most significant highest', choose one">significant highest</span>
+          <span class="error-text" data-tip="'industries' (plural) but you describe one sector — use 'industry'. Also 'was' needed">industries</span>
+          <span class="error-text" data-tip="Missing 'was' — Subject+Verb error flagged by your teacher">⚠</span> Services
+          <span class="error-text" data-tip="'industries' → 'industry' (singular)">industries</span>, at the beginning
+          <span class="error-text" data-tip="'it's' = 'it is' — wrong. Use 'its' (possessive)">it's</span> percentage was
+          <span class="error-text" data-tip="'on' → 'at'. 'was at 50%' not 'was on 50'">on</span> 50 and from 1962 to 1982 it
+          <span class="error-text" data-tip="'roll' is not a word here → 'rose'">roll</span>
+          <span class="error-text" data-tip="'tighafi conly' = 'significantly' — spelling error">tigh&shy;afi&shy;conly</span>, from 50 to around 80
+          <span class="error-text" data-tip="'percentage' → 'percent' or '%' or 'per cent'">percentage</span>.<br><br>
+
+          From 1992 to 2012 this
+          <span class="error-text" data-tip="'industries' → 'industry' (singular sector)">industries</span> quite showed
+          <span class="error-text" data-tip="'quite showed quite go up' — totally wrong. Say: 'continued to rise'">quite go up</span>.<br><br>
+
+          Meanwhile, manufacturing and agriculture kept
+          <span class="error-text" data-tip="'kept go down' → 'kept going down' or 'continued to decline'">go down</span> all the time period the
+          <span class="error-text" data-tip="'the' is wrong here. Say: 'The most significant decline was...'">⚠ article error</span>
+          <span class="error-text" data-tip="'tignaficonly' → 'significantly'">tignaficonly</span> decline was between 1972 and 1992 by 10
+          <span class="error-text" data-tip="'percentage' → 'percentage points'">percentage</span>, while mining industry
+          <span class="error-text" data-tip="'go down' → 'went down' or 'fell' — wrong tense">go down</span> all the minimum
+          <span class="error-text" data-tip="'minimum' → 'minimum level' or just 'remained at the lowest level'">⚠</span> percentage every decade.
+        </div>
+      </div>
+      <div id="essay-e2" style="display:none">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Hover over red text to see corrections</div>
+        <div style="font-size:13px;line-height:2;background:var(--mid);padding:16px;border-radius:10px">
+          The table below <span class="error-text" data-tip="'illustrates the percentage information' is unnatural — say 'presents data on' or 'shows the percentage of'">illustrates the percentage information regarding</span> the percentage of carbon dioxide (CO₂) production in five different countries
+          <span class="error-text" data-tip="'from between' — redundant. Use 'between 2005 and 2006'">from between</span> 2005 and 2006.<br><br>
+
+          Overall, it's clear that the highest point was in USA, while the lowest point was in India
+          <span class="error-text" data-tip="'per person' here is fine but this clause is incomplete — 'in India per person CO₂ production' has no verb. Should be: '...while India had the lowest CO₂ production per person'">per person CO₂ production</span>.
+          <span class="error-text" data-tip="Teacher wrote 'Overview: No' — your overview has no main trend about CHANGE. A good overview notes: USA highest, India lowest AND China had the biggest increase (11%)">⚠ No overview of trend</span><br><br>
+
+          To begin with, highest point
+          <span class="error-text" data-tip="'it were' → 'they were' (plural because you mention USA and Russia) or restructure">it were</span> in USA and Russia up to million Ton per person. However it was
+          <span class="error-text" data-tip="'was decreased' → 'decreased' or 'fell'. Passive is unnatural here">decreased</span> in 2006 in USA by 2% but
+          <span class="error-text" data-tip="'it's' → 'it' (no apostrophe needed before 'increased')">it's</span> increased in Russia over the period with
+          <span class="error-text" data-tip="'with the lowest point by 0.6%' — confusing. Say: 'by a modest 0.6%'">the lowest point by 0.6%</span>.<br><br>
+
+          Meanwhile, in these
+          <span class="error-text" data-tip="'these 3 different' — specify which 3 you mean, or say 'the remaining three'">3 different</span> countries the highest production per person was 9.8 and the change was
+          <span class="error-text" data-tip="'oby only' → 'only' (spelling error + wrong word)">oby only</span> 1.1% in Japan and about India
+          <span class="error-text" data-tip="'about India' → 'Regarding India' or 'As for India' or 'In India'">⚠ wrong preposition phrase</span>
+          it demonstrated the lowest point with 1.4 CO₂ production per person
+          <span class="error-text" data-tip="'because they don't have a car' — NEVER write personal opinion in Task 1. Only describe the data!">because they don't have a car ⚠ OPINION</span>. And China
+          <span class="error-text" data-tip="'the showed' → 'showed' (extra 'the')">the showed</span> highest change 11% with 4.6 production.
+          <span class="error-text" data-tip="'if you AI give 6 or higher band...' — this should never be in an IELTS essay!">⚠ REMOVE THIS SENTENCE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranked mistakes -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">🏆 Mistakes Ranked by Frequency</div>
+      <div id="mistake-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- What a Band 7 version looks like -->
+    <div class="card">
+      <div class="card-title">⭐ Band 7 Model Answer — Essay 1</div>
+      <div style="background:linear-gradient(135deg,rgba(79,70,229,.06),rgba(6,182,212,.04));border-radius:10px;padding:18px;font-size:13px;line-height:1.9;color:var(--ink)">
+        <strong>Introduction:</strong> The line graph shows the percentage of the Australian workforce employed in five different industries over a 50-year period from 1962 to 2012.<br><br>
+        <strong>Overview:</strong> Overall, the most notable trend was the dramatic rise of the Services sector, which dominated throughout the period, while Manufacturing and Agriculture experienced consistent declines. Mining and Construction remained relatively stable at low levels.<br><br>
+        <strong>Body 1:</strong> The Services industry recorded the highest proportion of the workforce throughout the period. Beginning at approximately 50% in 1962, it rose significantly to around 80% by 1982, and this upward trend continued steadily until 2012.<br><br>
+        <strong>Body 2:</strong> In contrast, Manufacturing declined considerably, from around 25% in 1962 to roughly 10% by 2012, with the steepest fall occurring between 1972 and 1992. Agriculture followed a similar pattern, falling gradually over the entire period. Meanwhile, Construction and Mining remained consistently low, hovering below 10% throughout.
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <span class="badge badge-green">Task Achievement ✓</span>
+        <span class="badge badge-green">Clear Overview ✓</span>
+        <span class="badge badge-green">Correct Tenses ✓</span>
+        <span class="badge badge-green">Specific Data ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GRAMMAR LESSONS ═══ -->
+  <div id="page-grammar" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📐 Grammar Lessons</div>
+        <div class="page-sub">Targeted at your specific errors — not generic grammar</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="grammar-tabs">
+      <button class="tab active" onclick="switchGrammarTab('sv',this)">Subject+Verb</button>
+      <button class="tab" onclick="switchGrammarTab('tense',this)">Tenses</button>
+      <button class="tab" onclick="switchGrammarTab('articles',this)">Articles</button>
+      <button class="tab" onclick="switchGrammarTab('prepositions',this)">Prepositions</button>
+      <button class="tab" onclick="switchGrammarTab('countable',this)">Count/Uncount</button>
+    </div>
+
+    <!-- Subject-Verb -->
+    <div id="gtab-sv">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">⚠️ Your Teacher's Note: "S+V: No"</div>
+        <div style="font-size:13px;line-height:1.8;color:var(--ink)">
+          Every English sentence needs a <strong>Subject</strong> and a <strong>Verb</strong>. You often write phrases that look like sentences but are missing the verb. This is why your teacher wrote "S+V: No".
+        </div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+          <div class="feedback-box red">
+            <div class="feedback-label">❌ Your mistake (Essay 1)</div>
+            "Overall, it's clear that the highest percentage <strong>in Services industries</strong>"<br>
+            → No verb! What <em>did</em> the percentage do? It <strong>was</strong>.
+          </div>
+          <div class="feedback-box green">
+            <div class="feedback-label">✅ Correct version</div>
+            "Overall, it is clear that the highest percentage <strong>was recorded in</strong> the Services industry."
+          </div>
+          <div class="feedback-box red">
+            <div class="feedback-label">❌ Your mistake (Essay 2)</div>
+            "...while the lowest point was in India <strong>per person CO₂ production</strong>"<br>
+            → The second clause has no verb. "per person CO₂ production" is not a verb phrase.
+          </div>
+          <div class="feedback-box green">
+            <div class="feedback-label">✅ Correct version</div>
+            "...while India <strong>had</strong> the lowest CO₂ production per person."
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📏 The Rule</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <div style="background:var(--mid);border-radius:9px;padding:12px"><strong>Every clause = Subject + Verb + (Object/Complement)</strong></div>
+          <table>
+            <tr><th>Subject</th><th>Verb</th><th>Rest</th></tr>
+            <tr><td>The Services sector</td><td><strong>rose</strong></td><td>significantly from 1962 to 1982.</td></tr>
+            <tr><td>Manufacturing</td><td><strong>declined</strong></td><td>steadily over the period.</td></tr>
+            <tr><td>The highest figure</td><td><strong>was recorded</strong></td><td>in the USA.</td></tr>
+            <tr><td>India</td><td><strong>had</strong></td><td>the lowest production per person.</td></tr>
+          </table>
+          <div class="feedback-box" style="margin-top:4px">
+            <div class="feedback-label">💡 Quick Check</div>
+            Before submitting, underline the verb in EVERY sentence. If you can't find one — the sentence is incomplete!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tense -->
+    <div id="gtab-tense" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">⏱️ Tense Errors in Your Essays</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="feedback-box red"><div class="feedback-label">❌ Error: Present simple instead of past simple</div>"mining industry <strong>go down</strong>" → Should be "went down" / "fell"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Error: Wrong modal + verb</div>"kept <strong>go down</strong>" → Should be "kept <strong>going</strong> down"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Error: Wrong passive</div>"it was <strong>decreased</strong>" → Should be "it <strong>decreased</strong>" (intransitive verb)</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Error: Mixing tenses</div>"it rose ... from 1962 to 1982 it roll" → inconsistent</div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title">📋 Task 1 Tense Rules</div>
+        <table style="margin-top:8px">
+          <tr><th>Situation</th><th>Tense</th><th>Example</th></tr>
+          <tr><td>Historical data (past years)</td><td><span class="badge badge-blue">Past Simple</span></td><td>Production <strong>fell</strong> in 2005.</td></tr>
+          <tr><td>From year X to year Y</td><td><span class="badge badge-blue">Past Simple</span></td><td>It <strong>rose</strong> from 50% to 80%.</td></tr>
+          <tr><td>Future projections</td><td><span class="badge badge-cyan">Will / Is projected to</span></td><td>Output <strong>will increase</strong>.</td></tr>
+          <tr><td>General truths in tables</td><td><span class="badge badge-green">Past Simple</span></td><td>China <strong>showed</strong> the highest growth.</td></tr>
+        </table>
+        <div class="feedback-box" style="margin-top:14px">
+          <div class="feedback-label">🏆 Trend Verb Bank</div>
+          <strong>Rise:</strong> rose, increased, grew, climbed, surged, jumped<br>
+          <strong>Fall:</strong> fell, decreased, declined, dropped, plummeted, dipped<br>
+          <strong>Stay same:</strong> remained stable, plateaued, levelled off, stayed constant<br>
+          <strong>Fluctuate:</strong> fluctuated, varied, was volatile
+        </div>
+      </div>
+    </div>
+
+    <!-- Articles -->
+    <div id="gtab-articles" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">🔤 Article Errors — a, an, the</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="feedback-box red"><div class="feedback-label">❌ Missing 'the'</div>"the highest percentage in <strong>Services industries</strong>" → "in <strong>the</strong> Services industry"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Wrong article use</div>"they don't have <strong>a car</strong>" → Never add opinion/speculation in Task 1</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Extra article</div>"China <strong>the showed</strong>" → Remove 'the'</div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:13px;line-height:1.9">
+          <strong>Rule 1:</strong> Use <code>the</code> when referring to a specific thing both you and reader know: <em>"the Services sector"</em>, <em>"the table"</em>, <em>"the period"</em><br>
+          <strong>Rule 2:</strong> Use <code>a/an</code> for first mention of a countable noun: <em>"a significant increase"</em><br>
+          <strong>Rule 3:</strong> No article with proper nouns: <em>China, USA, Japan</em> (no 'the' needed)<br>
+          <strong>Rule 4:</strong> Industry names usually take <code>the</code>: <em>the Services sector, the Manufacturing industry</em>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prepositions -->
+    <div id="gtab-prepositions" style="display:none">
+      <div class="card">
+        <div class="card-title">📌 Preposition Errors</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <div class="feedback-box red"><div class="feedback-label">❌ Wrong preposition</div>"percentage was <strong>on</strong> 50" → should be "percentage was <strong>at</strong> 50"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Redundant preposition</div>"<strong>from</strong> between 2005 and 2006" → just "between 2005 and 2006"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Wrong phrase</div>"about India, it demonstrated..." → "As for India" or "Regarding India" or "In India"</div>
+        </div>
+        <table>
+          <tr><th>Meaning</th><th>Wrong ❌</th><th>Correct ✅</th></tr>
+          <tr><td>A value at a point</td><td>was on 50%</td><td>stood at 50% / was at 50%</td></tr>
+          <tr><td>A time range</td><td>from between X and Y</td><td>between X and Y</td></tr>
+          <tr><td>A change amount</td><td>declined of 10%</td><td>declined by 10%</td></tr>
+          <tr><td>Talking about a country</td><td>about India, ...</td><td>In India / Regarding India</td></tr>
+          <tr><td>During a time</td><td>all the time period</td><td>throughout the period</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Countable -->
+    <div id="gtab-countable" style="display:none">
+      <div class="card">
+        <div class="card-title">📦 Countable vs Uncountable Nouns</div>
+        <div style="font-size:13px;line-height:1.8;margin-bottom:14px">
+          You repeatedly wrote <strong>"industries"</strong> (plural) when referring to one sector. This makes your writing confusing.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <div class="feedback-box red"><div class="feedback-label">❌ Countable error</div>"the Services <strong>industries</strong>" (you mean ONE sector) → "the Services <strong>industry</strong>"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Uncountable error</div>"80 <strong>percentage</strong>" → "80 <strong>percent</strong>" or "80%"</div>
+          <div class="feedback-box red"><div class="feedback-label">❌ Uncountable error</div>"by 10 <strong>percentage</strong>" → "by 10 <strong>percentage points</strong>"</div>
+        </div>
+        <table>
+          <tr><th>Wrong ❌</th><th>Correct ✅</th><th>Note</th></tr>
+          <tr><td>Services industries</td><td>Services industry / sector</td><td>One sector, not many</td></tr>
+          <tr><td>80 percentage</td><td>80 percent / 80%</td><td>'percentage' needs an article</td></tr>
+          <tr><td>by 10 percentage</td><td>by 10 percentage points</td><td>Always add 'points' for differences</td></tr>
+          <tr><td>informations</td><td>information</td><td>Uncountable — no 's'</td></tr>
+          <tr><td>a production</td><td>production</td><td>Usually uncountable in data context</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VOCABULARY TRAINER ═══ -->
+  <div id="page-vocabulary" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📚 Vocabulary Trainer</div>
+        <div class="page-sub">IELTS Task 1 language — click cards to flip</div>
+      </div>
+      <div id="vocab-score-display" style="display:flex;align-items:center;gap:8px">
+        <span class="badge badge-green" id="vocab-score">0 / 20</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchVocabSet('trend',this)">📈 Trends</button>
+      <button class="tab" onclick="switchVocabSet('compare',this)">⚖️ Compare</button>
+      <button class="tab" onclick="switchVocabSet('describe',this)">🔢 Describing</button>
+      <button class="tab" onclick="switchVocabSet('overview',this)">🔭 Overview</button>
+    </div>
+
+    <div id="vocab-grid" class="grid-3" style="margin-bottom:20px">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Words You Used WRONG — Fix These First</div>
+      <table>
+        <tr><th>Your word ❌</th><th>Correct word ✅</th><th>Example sentence</th></tr>
+        <tr><td>illustrates information</td><td>presents / shows</td><td>"The graph <strong>presents</strong> data on..."</td></tr>
+        <tr><td>amount</td><td>proportion / percentage</td><td>"...the <strong>proportion</strong> of workers in..."</td></tr>
+        <tr><td>highest point</td><td>highest figure / peak</td><td>"The <strong>peak figure</strong> was recorded in the USA"</td></tr>
+        <tr><td>go down</td><td>declined / fell / decreased</td><td>"Output <strong>declined</strong> steadily."</td></tr>
+        <tr><td>go up</td><td>rose / increased / grew</td><td>"The figure <strong>rose</strong> significantly."</td></tr>
+        <tr><td>showed quite go up</td><td>continued to rise / kept rising</td><td>"The sector <strong>continued to rise</strong>."</td></tr>
+        <tr><td>percentage (as number)</td><td>percent / %</td><td>"Output <strong>fell by 2%</strong>."</td></tr>
+        <tr><td>on 50 (value)</td><td>at 50 / stood at 50</td><td>"The figure <strong>stood at</strong> 50%."</td></tr>
+        <tr><td>all the time period</td><td>throughout the period</td><td>"...declined <strong>throughout the period</strong>."</td></tr>
+        <tr><td>from between</td><td>between</td><td>"...data <strong>between</strong> 2005 and 2006."</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ ERROR CORRECTION ═══ -->
+  <div id="page-errorcorrect" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🔧 Error Correction</div>
+        <div class="page-sub">Fix sentences taken directly from YOUR essays</div>
+      </div>
+      <span class="badge badge-blue" id="ec-score-badge">Score: 0/8</span>
+    </div>
+
+    <div id="ec-exercises">
+      <!-- filled by JS -->
+    </div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn btn-primary" onclick="checkAllEC()">Check All Answers</button>
+      <button class="btn btn-secondary" style="margin-left:8px" onclick="resetEC()">Reset</button>
+    </div>
+  </div>
+
+  <!-- ═══ FILL THE GAP ═══ -->
+  <div id="page-fillgap" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🔲 Fill the Gap</div>
+        <div class="page-sub">Complete these Task 1 sentences with the correct word</div>
+      </div>
+      <span class="badge badge-blue" id="fg-score-badge">Score: 0/10</span>
+    </div>
+    <div id="fg-exercises"><!-- filled by JS --></div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn btn-primary" onclick="checkAllFG()">Check Answers</button>
+      <button class="btn btn-secondary" style="margin-left:8px" onclick="resetFG()">Reset</button>
+    </div>
+  </div>
+
+  <!-- ═══ REWRITE SENTENCES ═══ -->
+  <div id="page-rewrite" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">✏️ Rewrite Sentences</div>
+        <div class="page-sub">Transform basic sentences into Band 7 quality</div>
+      </div>
+    </div>
+    <div id="rw-exercises"><!-- filled by JS --></div>
+  </div>
+
+  <!-- ═══ OVERVIEW WRITING ═══ -->
+  <div id="page-overview" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🔭 Overview Writing Practice</div>
+        <div class="page-sub">The #1 reason your score is low — master the overview</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">❌ Why Your Overview Failed</div>
+      <div style="font-size:13px;line-height:1.8">
+        Your teacher wrote <strong style="color:var(--red)">"Overview: No"</strong>.<br><br>
+        <strong>Essay 1 overview problem:</strong> You said "the highest percentage in Services industries, while the lowest point has mining industries" — this is just restating data, not a trend. No verb (S+V error). No sense of movement or change.<br><br>
+        <strong>Essay 2 overview problem:</strong> Your overview didn't mention the most important trend: <em>China had the highest percentage increase (11%)</em>. You only named highest/lowest values, not the key trend over time.
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📋 The Perfect Overview Formula</div>
+      <div class="overview-template">
+        <p>Overall, it is clear that <span class="blank"></span> [main trend / biggest change], while <span class="blank"></span> [second most important observation]. <span class="blank"></span> [optional: one notable contrast or exception].</p>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">
+        ✅ 2-3 sentences only • ✅ No specific numbers • ✅ General trends only • ✅ Must have a verb • ✅ Do NOT start with "In conclusion"
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">✍️ Practice: Write an Overview</div>
+      <div class="graph-img-box">
+        <p style="font-size:12px;color:var(--muted);font-weight:700">TASK: The bar chart below shows the number of international tourists visiting four countries in 2010 and 2020.</p>
+        <div style="background:var(--card);border-radius:8px;padding:16px;margin-top:8px">
+          <table>
+            <tr><th>Country</th><th>2010 (millions)</th><th>2020 (millions)</th><th>Change</th></tr>
+            <tr><td>France</td><td>77</td><td>89</td><td>↑ +15%</td></tr>
+            <tr><td>Spain</td><td>53</td><td>83</td><td>↑ +57%</td></tr>
+            <tr><td>USA</td><td>60</td><td>55</td><td>↓ -8%</td></tr>
+            <tr><td>China</td><td>56</td><td>145</td><td>↑ +159%</td></tr>
+          </table>
+        </div>
+      </div>
+      <textarea class="answer-box" id="overview-answer" placeholder="Write your 2-3 sentence overview here. Remember: general trends only, no specific numbers, must have a verb in every clause..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="getAIFeedback('overview')">🤖 Get AI Feedback</button>
+        <button class="btn btn-ghost btn-sm" onclick="showOverviewHint()">💡 Show Hint</button>
+      </div>
+      <div id="overview-hint" style="display:none" class="feedback-box amber" style="margin-top:10px">
+        <div class="feedback-label">💡 Hint</div>
+        Overall, it is clear that China experienced the most dramatic increase in tourist arrivals, while the USA was the only country to see a decline over the period. France and Spain both grew, with Spain showing particularly strong growth.
+      </div>
+      <div id="overview-feedback" style="display:none;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ LINE GRAPH PRACTICE ═══ -->
+  <div id="page-linegraph" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📉 Line Graph Practice</div>
+        <div class="page-sub">Your weakest Task 1 type — based on Essay 1</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📊 Task</div>
+      <div style="background:var(--mid);border-radius:10px;padding:16px;margin-bottom:16px;font-size:13px;line-height:1.8;font-style:italic">
+        The line graph below shows the number of minutes per day people in three age groups spent on social media in the UK between 2010 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px">
+        <table>
+          <tr><th>Year</th><th>18–24 (min/day)</th><th>25–44 (min/day)</th><th>45+ (min/day)</th></tr>
+          <tr><td>2010</td><td>45</td><td>20</td><td>5</td></tr>
+          <tr><td>2014</td><td>90</td><td>50</td><td>15</td></tr>
+          <tr><td>2018</td><td>140</td><td>85</td><td>40</td></tr>
+          <tr><td>2022</td><td>175</td><td>110</td><td>70</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">✍️ Your Answer</div>
+      <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px">
+        <span class="tag">✅ Intro paraphrase</span>
+        <span class="tag">✅ Overview (2 main trends)</span>
+        <span class="tag">✅ Body 1: highest group</span>
+        <span class="tag">✅ Body 2: comparisons</span>
+        <span class="tag">✅ Specific data (numbers)</span>
+      </div>
+      <textarea class="answer-box" id="lg-answer" style="min-height:200px" placeholder="Write your full Task 1 response here. Aim for 150-180 words. Remember to:
+• Paraphrase the question in the introduction
+• Write a clear 2-sentence overview (no numbers!)
+• Describe trends with correct past tense verbs
+• Use: rose, fell, remained stable, fluctuated, peaked at...
+• Compare groups using: while, whereas, in contrast, compared to..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="getAIFeedback('linegraph')">🤖 Get AI Feedback</button>
+        <span id="lg-wordcount" style="font-size:12px;color:var(--muted)">0 words</span>
+      </div>
+      <div id="lg-feedback" style="display:none;margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⭐ Band 7 Sample Answer</div>
+      <details>
+        <summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600">Click to reveal after attempting ↓</summary>
+        <div style="margin-top:12px;font-size:13px;line-height:1.9;background:var(--mid);padding:16px;border-radius:10px">
+          The line graph illustrates the average time spent on social media per day by three age groups in the United Kingdom from 2010 to 2022.<br><br>
+          Overall, social media usage rose consistently across all age groups over the period. The youngest group (18–24) spent the most time on social media throughout, while the 45+ age group, despite recording the lowest figures, showed the most proportional growth.<br><br>
+          In 2010, 18–24 year-olds used social media for 45 minutes daily, which rose dramatically to 175 minutes by 2022. The 25–44 age group followed a similar upward trend, increasing from 20 to 110 minutes over the same period.<br><br>
+          In contrast, the 45+ group began with just 5 minutes per day in 2010, but grew substantially to reach 70 minutes by 2022 — a 14-fold increase. Despite this growth, they continued to record the lowest figures throughout the entire period.
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ═══ BAR CHART ═══ -->
+  <div id="page-barchart" class="page">
+    <div class="page-header">
+      <div class="page-title">📊 Bar Chart Practice</div>
+      <div class="page-sub">Describe and compare categories with accuracy</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📊 Task</div>
+      <div style="background:var(--mid);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;font-style:italic;margin-bottom:14px">
+        The bar chart shows the percentage of adults in five countries who used the internet daily in 2005 and 2015. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.
+      </div>
+      <table>
+        <tr><th>Country</th><th>2005 (%)</th><th>2015 (%)</th><th>Increase</th></tr>
+        <tr><td>Sweden</td><td>68</td><td>93</td><td>+25 pp</td></tr>
+        <tr><td>Germany</td><td>52</td><td>84</td><td>+32 pp</td></tr>
+        <tr><td>UK</td><td>58</td><td>89</td><td>+31 pp</td></tr>
+        <tr><td>Brazil</td><td>14</td><td>57</td><td>+43 pp</td></tr>
+        <tr><td>India</td><td>3</td><td>26</td><td>+23 pp</td></tr>
+      </table>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <textarea class="answer-box" id="bc-answer" style="min-height:180px" placeholder="Write your response here. Key tip: 'percentage points' (pp) for differences, NOT 'percent'..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="getAIFeedback('barchart')">🤖 Get AI Feedback</button>
+        <span id="bc-wordcount" style="font-size:12px;color:var(--muted)">0 words</span>
+      </div>
+      <div id="bc-feedback" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ PIE CHART ═══ -->
+  <div id="page-piechart" class="page">
+    <div class="page-header">
+      <div class="page-title">🥧 Pie Chart Practice</div>
+      <div class="page-sub">Describe proportions and make comparisons</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📊 Task</div>
+      <div style="background:var(--mid);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;font-style:italic;margin-bottom:14px">
+        The two pie charts show how students in a UK university spent their free time in 2000 and 2020.
+      </div>
+      <div class="grid-2">
+        <div>
+          <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--muted)">2000</div>
+          <table>
+            <tr><th>Activity</th><th>%</th></tr>
+            <tr><td>Watching TV</td><td>40%</td></tr>
+            <tr><td>Sports</td><td>25%</td></tr>
+            <tr><td>Reading</td><td>20%</td></tr>
+            <tr><td>Social media</td><td>5%</td></tr>
+            <tr><td>Other</td><td>10%</td></tr>
+          </table>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--muted)">2020</div>
+          <table>
+            <tr><th>Activity</th><th>%</th></tr>
+            <tr><td>Watching TV</td><td>18%</td></tr>
+            <tr><td>Sports</td><td>20%</td></tr>
+            <tr><td>Reading</td><td>12%</td></tr>
+            <tr><td>Social media</td><td>40%</td></tr>
+            <tr><td>Other</td><td>10%</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <textarea class="answer-box" id="pc-answer" style="min-height:180px" placeholder="Key phrases for pie charts: 'accounted for', 'represented', 'made up', 'the largest share was', 'proportion doubled from... to...'"></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="getAIFeedback('piechart')">🤖 Get AI Feedback</button>
+      </div>
+      <div id="pc-feedback" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ TABLE ═══ -->
+  <div id="page-table" class="page">
+    <div class="page-header">
+      <div class="page-title">📋 Table Practice</div>
+      <div class="page-sub">Your Essay 2 was a table — let's practice this type</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📊 Task</div>
+      <div style="background:var(--mid);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;font-style:italic;margin-bottom:14px">
+        The table below shows the average monthly salary (in USD) for workers in five countries in 2010 and 2020, and the percentage change.
+      </div>
+      <table>
+        <tr><th>Country</th><th>2010 (USD)</th><th>2020 (USD)</th><th>Change</th></tr>
+        <tr><td>Switzerland</td><td>6,200</td><td>8,100</td><td>↑ +31%</td></tr>
+        <tr><td>USA</td><td>4,100</td><td>5,300</td><td>↑ +29%</td></tr>
+        <tr><td>Brazil</td><td>900</td><td>1,200</td><td>↑ +33%</td></tr>
+        <tr><td>India</td><td>350</td><td>580</td><td>↑ +66%</td></tr>
+        <tr><td>Nigeria</td><td>180</td><td>210</td><td>↑ +17%</td></tr>
+      </table>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <textarea class="answer-box" id="tb-answer" style="min-height:180px" placeholder="Write your response here. Common table language: 'The table reveals that...', 'Switzerland had the highest salary throughout', 'India experienced the greatest percentage increase'..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="getAIFeedback('table')">🤖 Get AI Feedback</button>
+      </div>
+      <div id="tb-feedback" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ MIXED TEST ═══ -->
+  <div id="page-mixedtest" class="page">
+    <div class="page-header">
+      <div class="page-title">🎯 Mixed Task 1 Test</div>
+      <div class="page-sub">Timed practice — 20 minutes</div>
+    </div>
+    <div class="card" style="margin-bottom:16px;text-align:center;padding:32px">
+      <div style="font-size:48px;margin-bottom:12px">⏱️</div>
+      <div id="timer-display" style="font-size:36px;font-weight:700;font-family:var(--font-display);color:var(--accent);margin-bottom:8px">20:00</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Complete a full Task 1 response in 20 minutes</div>
+      <button class="btn btn-primary btn-lg" id="timer-btn" onclick="toggleTimer()">▶ Start Timer</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">📊 Today's Mixed Task</div>
+      <div style="background:var(--mid);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;font-style:italic;margin-bottom:14px">
+        The table and line graph below show the average weekly working hours and the productivity index in four European countries between 1990 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.
+      </div>
+      <table>
+        <tr><th>Country</th><th>1990 hrs/wk</th><th>2020 hrs/wk</th><th>Productivity 1990</th><th>Productivity 2020</th></tr>
+        <tr><td>Germany</td><td>40.2</td><td>34.8</td><td>72</td><td>105</td></tr>
+        <tr><td>France</td><td>39.1</td><td>36.2</td><td>68</td><td>98</td></tr>
+        <tr><td>UK</td><td>38.5</td><td>36.8</td><td>64</td><td>88</td></tr>
+        <tr><td>Greece</td><td>41.3</td><td>40.1</td><td>51</td><td>58</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <textarea class="answer-box" id="mixed-answer" style="min-height:250px" placeholder="Write your full Task 1 response here (150+ words)..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" onclick="getAIFeedback('mixed')">🤖 Submit for AI Feedback</button>
+        <span id="mixed-wordcount" style="font-size:12px;color:var(--muted)">0 words</span>
+      </div>
+      <div id="mixed-feedback" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROGRESS ═══ -->
+  <div id="page-progress" class="page">
+    <div class="page-header">
+      <div class="page-title">📈 My Progress</div>
+      <div class="page-sub">Track your improvement over time</div>
+    </div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card" style="--accent-bar:var(--green)">
+        <div class="stat-num">23</div>
+        <div class="stat-label">Exercises Done</div>
+      </div>
+      <div class="stat-card" style="--accent-bar:var(--accent)">
+        <div class="stat-num">78%</div>
+        <div class="stat-label">Accuracy Rate</div>
+      </div>
+      <div class="stat-card" style="--accent-bar:var(--amber)">
+        <div class="stat-num">4.25→?</div>
+        <div class="stat-label">Band Score Journey</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📉 Error Frequency — Before vs After Practice</div>
+      <div id="progress-chart-area" style="padding:16px 0">
+        <div id="error-progress-bars"><!-- filled by JS --></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗓️ Practice History</div>
+      <table>
+        <tr><th>Date</th><th>Activity</th><th>Score</th><th>XP</th></tr>
+        <tr><td>Today</td><td>Error Correction (Essay 1)</td><td>6/8</td><td>+25 XP</td></tr>
+        <tr><td>Today</td><td>Overview Practice</td><td>AI: Band 6</td><td>+30 XP</td></tr>
+        <tr><td>Yesterday</td><td>Fill the Gap</td><td>8/10</td><td>+20 XP</td></tr>
+        <tr><td>Yesterday</td><td>Vocabulary Trainer</td><td>15/20</td><td>+15 XP</td></tr>
+        <tr><td>2 days ago</td><td>Grammar: Tenses</td><td>9/10</td><td>+20 XP</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ ACHIEVEMENTS ═══ -->
+  <div id="page-achievements" class="page">
+    <div class="page-header">
+      <div class="page-title">🏆 Achievements</div>
+      <div class="page-sub">Earn badges by completing exercises</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div class="band-pill">Level 3 — Task 1 Apprentice</div>
+      <div style="font-size:13px;color:var(--muted)">210 / 500 XP to Level 4</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🔓 Unlocked</div>
+        <div class="achievement"><div class="achievement-icon">🔥</div><div><div class="achievement-name">7-Day Streak</div><div class="achievement-desc">Practiced 7 days in a row</div></div></div>
+        <div class="achievement"><div class="achievement-icon">📝</div><div><div class="achievement-name">First Essay</div><div class="achievement-desc">Submitted your first essay for analysis</div></div></div>
+        <div class="achievement"><div class="achievement-icon">🔧</div><div><div class="achievement-name">Error Hunter</div><div class="achievement-desc">Completed Error Correction exercise</div></div></div>
+        <div class="achievement"><div class="achievement-icon">⭐</div><div><div class="achievement-name">Vocabulary Builder</div><div class="achievement-desc">Learned 20 Task 1 vocab words</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔒 Locked — Keep Going!</div>
+        <div class="achievement"><div class="achievement-icon locked">📊</div><div><div class="achievement-name" style="color:var(--muted)">Graph Master</div><div class="achievement-desc">Complete 5 line graph tasks</div></div></div>
+        <div class="achievement"><div class="achievement-icon locked">🎯</div><div><div class="achievement-name" style="color:var(--muted)">Overview Pro</div><div class="achievement-desc">Write 3 perfect overviews (AI score: Band 7+)</div></div></div>
+        <div class="achievement"><div class="achievement-icon locked">💯</div><div><div class="achievement-name" style="color:var(--muted)">Perfect Grammar</div><div class="achievement-desc">Score 10/10 on grammar quiz</div></div></div>
+        <div class="achievement"><div class="achievement-icon locked">🏆</div><div><div class="achievement-name" style="color:var(--muted)">Band 6 Achiever</div><div class="achievement-desc">Get AI score of Band 6+ on any test</div></div></div>
+        <div class="achievement"><div class="achievement-icon locked">🔥</div><div><div class="achievement-name" style="color:var(--muted)">30-Day Streak</div><div class="achievement-desc">Practice every day for 30 days</div></div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon"></span><span id="toast-msg"></span></div>
+
+<!-- Overlay for mobile sidebar -->
+<div id="overlay" onclick="closeSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+const state = {
+  xp: 210,
+  level: 3,
+  streak: 7,
+  ecScore: 0,
+  fgScore: 0,
+  timerRunning: false,
+  timerSeconds: 1200,
+  timerInterval: null
+};
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n => { if (n.getAttribute('onclick')?.includes("'" + id + "'")) n.classList.add('active'); });
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  const o = document.getElementById('overlay');
+  s.classList.toggle('open');
+  o.style.display = s.classList.contains('open') ? 'block' : 'none';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════
+function toggleTheme() {
+  const h = document.documentElement;
+  const isDark = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelector('.theme-btn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg, icon = '✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════
+//  XP SYSTEM
+// ═══════════════════════════════════════════════════════
+function addXP(amount) {
+  state.xp += amount;
+  if (state.xp >= 500) { state.level++; state.xp -= 500; showToast(`🎉 Level Up! You're now Level ${state.level}!`, '⭐'); }
+  updateXPBar();
+  showToast(`+${amount} XP earned!`, '⭐');
+}
+function updateXPBar() {
+  const pct = (state.xp / 500) * 100;
+  document.getElementById('top-xp-fill').style.width = pct + '%';
+  document.getElementById('top-xp-val').textContent = state.xp;
+  document.getElementById('top-level').textContent = state.level;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ESSAY TABS
+// ═══════════════════════════════════════════════════════
+function switchEssayTab(id, btn) {
+  document.getElementById('essay-e1').style.display = 'none';
+  document.getElementById('essay-e2').style.display = 'none';
+  document.getElementById('essay-' + id).style.display = 'block';
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  GRAMMAR TABS
+// ═══════════════════════════════════════════════════════
+function switchGrammarTab(id, btn) {
+  ['sv','tense','articles','prepositions','countable'].forEach(t => {
+    const el = document.getElementById('gtab-' + t);
+    if (el) el.style.display = 'none';
+  });
+  const target = document.getElementById('gtab-' + id);
+  if (target) target.style.display = 'block';
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  MISTAKE RANK DATA
+// ═══════════════════════════════════════════════════════
+const mistakes = [
+  { rank:1, name:'Missing Subject + Verb (S+V)', desc:'Sentences with no verb — teacher marked "S+V: No"', count:5, color:'var(--red)', examples:['the highest percentage in Services','per person CO₂ production (no verb)'] },
+  { rank:2, name:'Wrong / Missing Overview', desc:'Teacher marked "Overview: No" on Essay 2', count:2, color:'var(--red)', examples:['No general trend mentioned','Just named highest/lowest, not the biggest change'] },
+  { rank:3, name:'Wrong Verb Form / Tense', desc:'Present simple used instead of past simple, wrong modal', count:4, color:'var(--red)', examples:['go down → went down / fell','kept go down → kept going down','it roll → it rose'] },
+  { rank:4, name:'Wrong Task 1 Vocabulary', desc:'Informal or inaccurate words used for data description', count:4, color:'var(--amber)', examples:['amount → proportion/percentage','illustrates information → presents data on','go up/go down → rose/fell/increased/decreased'] },
+  { rank:5, name:'Singular/Plural Confusion', desc:'"industries" used when one sector is meant', count:4, color:'var(--amber)', examples:['Services industries → Services industry','this industries → this industry/sector'] },
+  { rank:6, name:'Article Errors (a/an/the)', desc:'Missing or extra articles', count:3, color:'var(--amber)', examples:['in Services industries → in the Services industry','China the showed → China showed'] },
+  { rank:7, name:'Wrong Prepositions', desc:"'on' instead of 'at', 'from between', 'about India'", count:3, color:'var(--amber)', examples:["percentage was on 50 → stood at 50","from between 2005 → between 2005","about India → regarding India / as for India"] },
+  { rank:8, name:'Percentage vs Percent', desc:"'percentage' used as a number instead of 'percent'", count:2, color:'var(--amber)', examples:['80 percentage → 80 percent / 80%','by 10 percentage → by 10 percentage points'] },
+  { rank:9, name:'Spelling Errors', desc:'Multiple spelling mistakes in both essays', count:3, color:'#8b5cf6', examples:["'tighaficonly' → significantly","'oby only' → only","'illustroles' → illustrates"] },
+  { rank:10, name:'Personal Opinion in Task 1', desc:"Never add personal opinions — only describe the data", count:1, color:'var(--red)', examples:['"because they don\'t have a car" — NEVER do this in Task 1'] },
+];
+
+function renderMistakeList() {
+  const el = document.getElementById('mistake-list');
+  if (!el) return;
+  el.innerHTML = mistakes.map(m => `
+    <div class="error-rank-item">
+      <div class="error-rank-num">${m.rank}</div>
+      <div class="error-rank-info">
+        <div class="error-rank-name">${m.name}</div>
+        <div class="error-rank-desc">${m.desc}</div>
+        <div style="margin-top:5px;font-size:11px;color:var(--muted)">Examples: ${m.examples.map(e => `<em>"${e}"</em>`).join(' • ')}</div>
+      </div>
+      <div class="error-rank-count">
+        <div class="error-count-num" style="color:${m.color}">${m.count}</div>
+        <div class="error-count-label">errors</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  VOCABULARY DATA & RENDER
+// ═══════════════════════════════════════════════════════
+const vocabSets = {
+  trend: [
+    { word:'rose', type:'verb (past)', meaning:'increased / went up', example:'The figure rose from 20% to 80%.' },
+    { word:'fell', type:'verb (past)', meaning:'decreased / went down', example:'Production fell by 15% in 2005.' },
+    { word:'peaked at', type:'phrase', meaning:'reached its highest point', example:'It peaked at 90% in 2018.' },
+    { word:'plateaued', type:'verb', meaning:'stayed flat / stopped changing', example:'Growth plateaued at around 50%.' },
+    { word:'surged', type:'verb', meaning:'rose quickly and dramatically', example:'Usage surged between 2010 and 2020.' },
+    { word:'fluctuated', type:'verb', meaning:'went up and down irregularly', example:'The figures fluctuated throughout the period.' },
+  ],
+  compare: [
+    { word:'In contrast', type:'connector', meaning:'showing a difference', example:'In contrast, India had the lowest figure.' },
+    { word:'whereas', type:'conjunction', meaning:'but / on the other hand', example:'France grew, whereas the USA declined.' },
+    { word:'compared to', type:'phrase', meaning:'when measured against', example:'Compared to Japan, China grew faster.' },
+    { word:'similarly', type:'adverb', meaning:'in the same way', example:'Similarly, Germany also showed growth.' },
+    { word:'by contrast', type:'phrase', meaning:'on the other hand', example:'By contrast, Mining remained stable.' },
+    { word:'the gap widened', type:'phrase', meaning:'the difference became bigger', example:'The gap between Services and Mining widened.' },
+  ],
+  describe: [
+    { word:'stood at', type:'phrase', meaning:'was at a value (for a point in time)', example:'The figure stood at 50% in 1990.' },
+    { word:'accounted for', type:'phrase', meaning:'represented / made up', example:'Services accounted for 80% of the workforce.' },
+    { word:'proportion', type:'noun', meaning:'a part of a total (use instead of \'amount\')', example:'The proportion of workers rose significantly.' },
+    { word:'percentage points', type:'noun', meaning:'difference between two percentages', example:'It increased by 10 percentage points.' },
+    { word:'throughout the period', type:'phrase', meaning:'during the whole time (NOT \'all the time\')', example:'It remained high throughout the period.' },
+    { word:'witnessed a significant', type:'phrase', meaning:'experienced a big change', example:'The sector witnessed a significant rise.' },
+  ],
+  overview: [
+    { word:'Overall, it is clear that', type:'opener', meaning:'Standard overview starter', example:'Overall, it is clear that Services dominated.' },
+    { word:'The most striking trend', type:'phrase', meaning:'The biggest / most important change', example:'The most striking trend was the rise of...' },
+    { word:'while', type:'conjunction', meaning:'at the same time / in contrast', example:'Services rose, while Mining declined.' },
+    { word:'In general', type:'phrase', meaning:'Another overview opener (use once)', example:'In general, all sectors grew over the period.' },
+    { word:'remained consistently', type:'phrase', meaning:'stayed the same throughout', example:'Mining remained consistently low.' },
+    { word:'the dominant', type:'adjective', meaning:'the biggest / most important', example:'Services was the dominant industry.' },
+  ]
+};
+
+let currentVocabSet = 'trend';
+function switchVocabSet(set, btn) {
+  currentVocabSet = set;
+  renderVocab();
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderVocab() {
+  const grid = document.getElementById('vocab-grid');
+  if (!grid) return;
+  const words = vocabSets[currentVocabSet];
+  grid.innerHTML = words.map((w, i) => `
+    <div class="vocab-flip" onclick="flipCard(this)">
+      <div class="vocab-card-inner">
+        <div class="vocab-front">
+          <div class="vocab-word">${w.word}</div>
+          <div class="vocab-type">${w.type}</div>
+          <div style="font-size:11px;margin-top:8px;opacity:.7">tap to flip</div>
+        </div>
+        <div class="vocab-back">
+          <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px">${w.meaning}</div>
+          <div style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.5">"${w.example}"</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function flipCard(el) { el.classList.toggle('flipped'); }
+
+// ═══════════════════════════════════════════════════════
+//  ERROR CORRECTION EXERCISES
+// ═══════════════════════════════════════════════════════
+const ecData = [
+  {
+    id:'ec1',
+    wrong:'The line graph illustrates information regarding the amount of the Australian workforce.',
+    hint:'Two errors: (1) verb phrase, (2) noun choice',
+    correct:'The line graph shows the proportion of the Australian workforce.',
+    explanation:'❌ "illustrates information regarding" is unnatural. Use "shows" or "presents data on". ❌ "amount" is wrong for workforce — use "proportion" or "percentage".'
+  },
+  {
+    id:'ec2',
+    wrong:'Overall, it\'s clear that the highest percentage in Services industries.',
+    hint:'Missing verb + article + singular/plural error',
+    correct:'Overall, it is clear that the highest percentage was recorded in the Services industry.',
+    explanation:'❌ Missing verb "was recorded" (S+V error). ❌ "the" missing before Services. ❌ "industries" should be "industry" (singular sector).'
+  },
+  {
+    id:'ec3',
+    wrong:'From 1962 to 1982 it roll tighaficonly, from 50 to around 80 percentage.',
+    hint:'3 errors: verb, adverb spelling, noun',
+    correct:'From 1962 to 1982, it rose significantly, from 50 to around 80 percent.',
+    explanation:'❌ "roll" → "rose" (past tense of rise). ❌ "tighaficonly" → "significantly" (spelling). ❌ "80 percentage" → "80 percent" or "80%".'
+  },
+  {
+    id:'ec4',
+    wrong:'Manufacturing and agriculture kept go down all the time period.',
+    hint:'2 errors: verb form, time phrase',
+    correct:'Manufacturing and Agriculture continued to decline throughout the period.',
+    explanation:'❌ "kept go down" → "kept going down" or "continued to decline". ❌ "all the time period" → "throughout the period".'
+  },
+  {
+    id:'ec5',
+    wrong:'The table below illustrates the percentage information regarding the percentage of CO₂ production.',
+    hint:'Repetition + unnatural phrase',
+    correct:'The table presents data on the percentage of CO₂ production per person in five countries.',
+    explanation:'❌ "illustrates the percentage information regarding" is unnatural and uses "percentage" twice. Use "presents data on" or "shows the CO₂ production".'
+  },
+  {
+    id:'ec6',
+    wrong:'It was decreased in 2006 in USA by 2%.',
+    hint:'Passive voice error + missing article',
+    correct:'It decreased in 2006 in the USA by 2%.',
+    explanation:'❌ "was decreased" → "decreased". "Decrease" is intransitive — it doesn\'t take passive voice. ❌ Missing "the" before USA.'
+  },
+  {
+    id:'ec7',
+    wrong:'About India, it demonstrated the lowest point with 1.4 CO₂ production because they don\'t have a car.',
+    hint:'Wrong phrase + Task 1 rule violation',
+    correct:'Regarding India, the country recorded the lowest CO₂ production per person at 1.4 tonnes.',
+    explanation:'❌ "About India" → "Regarding India" or "As for India". ❌ NEVER add opinions or speculation in Task 1 — "because they don\'t have a car" must be removed.'
+  },
+  {
+    id:'ec8',
+    wrong:'China the showed highest change 11% with 4.6 production.',
+    hint:'3 errors: extra word, missing article, incomplete phrase',
+    correct:'China recorded the highest percentage change at 11%, with production rising to 4.6 tonnes per person.',
+    explanation:'❌ Extra "the" before "showed". ❌ "showed highest" → "recorded the highest". ❌ "with 4.6 production" is incomplete — say "4.6 tonnes per person".'
+  }
+];
+
+function renderEC() {
+  const container = document.getElementById('ec-exercises');
+  if (!container) return;
+  container.innerHTML = ecData.map((ex, i) => `
+    <div class="exercise-box" id="ec-box-${i}">
+      <div class="card-title">Exercise ${i+1}</div>
+      <div class="exercise-question">
+        <strong>Correct this sentence:</strong><br>
+        <div style="margin-top:8px;padding:10px 14px;background:rgba(239,68,68,.08);border-radius:8px;border-left:3px solid var(--red);font-family:var(--font-mono);font-size:13px;line-height:1.6">
+          ${ex.wrong}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">💡 Hint: ${ex.hint}</div>
+      </div>
+      <textarea class="answer-box" id="ec-ans-${i}" placeholder="Write the corrected sentence here..."></textarea>
+      <div id="ec-feedback-${i}" style="display:none"></div>
+    </div>
+  `).join('');
+}
+
+function checkAllEC() {
+  let score = 0;
+  ecData.forEach((ex, i) => {
+    const ans = (document.getElementById(`ec-ans-${i}`)?.value || '').trim().toLowerCase();
+    const correct = ex.correct.toLowerCase();
+    const box = document.getElementById(`ec-box-${i}`);
+    const fb = document.getElementById(`ec-feedback-${i}`);
+    
+    // Fuzzy check: see if key corrections were made
+    const keyWords = ex.correct.toLowerCase().split(' ').filter(w => w.length > 4);
+    const matchCount = keyWords.filter(w => ans.includes(w)).length;
+    const isGood = matchCount / keyWords.length > 0.6;
+    
+    if (isGood) {
+      score++;
+      box.className = 'exercise-box correct';
+      fb.innerHTML = `<div class="feedback-box green"><div class="feedback-label">✅ Great work!</div>${ex.explanation}<br><br><strong>Model answer:</strong> ${ex.correct}</div>`;
+    } else {
+      box.className = 'exercise-box wrong';
+      fb.innerHTML = `<div class="feedback-box red"><div class="feedback-label">❌ Needs revision</div>${ex.explanation}<br><br><strong>Model answer:</strong> ${ex.correct}</div>`;
+    }
+    fb.style.display = 'block';
+  });
+  
+  document.getElementById('ec-score-badge').textContent = `Score: ${score}/${ecData.length}`;
+  addXP(score * 3);
+  showToast(`Error Correction: ${score}/${ecData.length} correct!`, score >= 6 ? '🎉' : '💪');
+}
+
+function resetEC() {
+  ecData.forEach((_, i) => {
+    const inp = document.getElementById(`ec-ans-${i}`);
+    if (inp) inp.value = '';
+    const fb = document.getElementById(`ec-feedback-${i}`);
+    if (fb) { fb.style.display = 'none'; fb.innerHTML = ''; }
+    const box = document.getElementById(`ec-box-${i}`);
+    if (box) box.className = 'exercise-box';
+  });
+  document.getElementById('ec-score-badge').textContent = 'Score: 0/8';
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILL THE GAP EXERCISES
+// ═══════════════════════════════════════════════════════
+const fgData = [
+  { sentence:'The line graph _____ data on the percentage of workers in five industries between 1962 and 2012.', answer:'presents', options:['presents','illustrates information','amounts','shows information'] },
+  { sentence:'The Services industry _____ the highest proportion of the workforce throughout the period.', answer:'recorded', options:['had','recorded','showed with','was'] },
+  { sentence:'Manufacturing _____ steadily from around 25% in 1962 to roughly 10% by 2012.', answer:'declined', options:['went','declined','go down','keeped declining'] },
+  { sentence:'The figure stood _____ 50% at the beginning of the period.', answer:'at', options:['on','in','at','by'] },
+  { sentence:'China experienced the highest percentage increase, _____ the USA was the only country to decline.', answer:'while', options:['but','while','however','although'] },
+  { sentence:'Agriculture and Manufacturing both fell _____ the period.', answer:'throughout', options:['all the time','during whole','throughout','from all'] },
+  { sentence:'The gap between the Services sector and Mining _____ over time.', answer:'widened', options:['wided','became more big','widened','grew a lot'] },
+  { sentence:'India recorded the lowest CO₂ production _____ person at 1.4 tonnes.', answer:'per', options:['by','per','for each','in'] },
+  { sentence:'The USA\'s output _____ by 2% in 2006.', answer:'decreased', options:['was decreased','decreased','had decreased by decrease','went down of'] },
+  { sentence:'_____, it is clear that social media usage rose across all age groups over the period.', answer:'Overall', options:['In conclusion','Overall','In general terms','To conclude'] },
+];
+
+function renderFG() {
+  const container = document.getElementById('fg-exercises');
+  if (!container) return;
+  container.innerHTML = fgData.map((q, i) => {
+    const parts = q.sentence.split('_____');
+    return `
+      <div class="exercise-box" id="fg-box-${i}">
+        <div class="exercise-question">
+          <strong>Fill in the blank:</strong><br>
+          <div style="margin-top:10px;font-size:14px;line-height:2">
+            ${parts[0]}<input class="gap-input" id="fg-inp-${i}" placeholder="___">${parts[1]}
+          </div>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+            ${q.options.map(o => `<button class="tag" onclick="fillGap(${i},'${o}')">${o}</button>`).join('')}
+          </div>
+        </div>
+        <div id="fg-feedback-${i}" style="display:none"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function fillGap(i, val) {
+  const inp = document.getElementById(`fg-inp-${i}`);
+  if (inp) inp.value = val;
+}
+
+function checkAllFG() {
+  let score = 0;
+  fgData.forEach((q, i) => {
+    const ans = (document.getElementById(`fg-inp-${i}`)?.value || '').trim().toLowerCase();
+    const correct = q.answer.toLowerCase();
+    const isRight = ans === correct;
+    const box = document.getElementById(`fg-box-${i}`);
+    const fb = document.getElementById(`fg-feedback-${i}`);
+    
+    if (isRight) {
+      score++;
+      box.className = 'exercise-box correct';
+      fb.innerHTML = `<div class="feedback-box green"><div class="feedback-label">✅ Correct!</div>The answer is <strong>${q.answer}</strong>.</div>`;
+    } else {
+      box.className = 'exercise-box wrong';
+      fb.innerHTML = `<div class="feedback-box red"><div class="feedback-label">❌ Incorrect</div>Your answer: <strong>${ans || '(blank)'}</strong><br>Correct answer: <strong>${q.answer}</strong></div>`;
+    }
+    fb.style.display = 'block';
+  });
+  
+  document.getElementById('fg-score-badge').textContent = `Score: ${score}/${fgData.length}`;
+  addXP(score * 2);
+  showToast(`Fill the Gap: ${score}/${fgData.length} correct!`, score >= 8 ? '🎉' : '💪');
+}
+
+function resetFG() {
+  fgData.forEach((_, i) => {
+    const inp = document.getElementById(`fg-inp-${i}`);
+    if (inp) inp.value = '';
+    const fb = document.getElementById(`fg-feedback-${i}`);
+    if (fb) { fb.style.display = 'none'; }
+    const box = document.getElementById(`fg-box-${i}`);
+    if (box) box.className = 'exercise-box';
+  });
+  document.getElementById('fg-score-badge').textContent = 'Score: 0/10';
+}
+
+// ═══════════════════════════════════════════════════════
+//  REWRITE EXERCISES
+// ═══════════════════════════════════════════════════════
+const rwData = [
+  {
+    original:'The graph shows the amount of workers in five industries.',
+    target:'Band 7 introduction paraphrase',
+    model:'The line graph illustrates the proportion of the Australian workforce employed in five different industries over a 50-year period from 1962 to 2012.',
+    tips:['Replace "amount" with "proportion"', 'Add the chart type (line graph)', 'Specify the time period', 'Use "employed in" not just "in"']
+  },
+  {
+    original:'Services went up a lot.',
+    target:'Band 7 trend description',
+    model:'The Services sector witnessed a dramatic rise throughout the period, climbing from approximately 50% in 1962 to around 80% by 2012.',
+    tips:['Add specific numbers', 'Use a stronger verb than "went up"', 'Specify the time period', 'Add an adverb (dramatically, significantly)']
+  },
+  {
+    original:'Mining go down every decade.',
+    target:'Band 7 description with correct tense',
+    model:'The Mining industry declined consistently in each decade, remaining at the lowest level throughout the entire period.',
+    tips:['Fix tense: go → declined', '"every decade" → "in each decade"', 'Add "throughout the entire period"', 'Be more specific about the level']
+  },
+  {
+    original:'USA was the highest and India was the lowest.',
+    target:'Band 7 comparative sentence',
+    model:'While the USA recorded the highest CO₂ production per person in both years, India had the lowest figures throughout, at just 1.4 tonnes per person in 2006.',
+    tips:['Use "while" to compare', 'Add "recorded" / "had" verbs', 'Include specific data (1.4 tonnes)', 'Add "throughout" for emphasis']
+  }
+];
+
+function renderRW() {
+  const container = document.getElementById('rw-exercises');
+  if (!container) return;
+  container.innerHTML = rwData.map((ex, i) => `
+    <div class="exercise-box" id="rw-box-${i}" style="margin-bottom:16px">
+      <div class="card-title">Rewrite Exercise ${i+1} — ${ex.target}</div>
+      <div style="background:rgba(239,68,68,.08);border-left:3px solid var(--red);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;font-family:var(--font-mono)">
+        ${ex.original}
+      </div>
+      <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:5px">
+        ${ex.tips.map(t => `<span class="badge badge-blue">💡 ${t}</span>`).join('')}
+      </div>
+      <textarea class="answer-box" id="rw-ans-${i}" placeholder="Rewrite this sentence at Band 7 level..." style="min-height:70px"></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="checkRW(${i})">Check</button>
+        <button class="btn btn-ghost btn-sm" onclick="showRWModel(${i})">Show model</button>
+      </div>
+      <div id="rw-feedback-${i}" style="display:none;margin-top:10px"></div>
+    </div>
+  `).join('');
+}
+
+function checkRW(i) {
+  const ans = document.getElementById(`rw-ans-${i}`)?.value?.trim();
+  if (!ans) { showToast('Please write your answer first!', '⚠️'); return; }
+  const ex = rwData[i];
+  const fb = document.getElementById(`rw-feedback-${i}`);
+  const keyTerms = ['the period', 'significantly', 'throughout', 'recorded', 'per person', 'while', 'proportion', 'declined'];
+  const found = keyTerms.filter(t => ans.toLowerCase().includes(t));
+  const score = Math.round((found.length / keyTerms.length) * 10);
+  
+  fb.innerHTML = `<div class="feedback-box ${score >= 6 ? 'green' : 'amber'}">
+    <div class="feedback-label">${score >= 6 ? '✅ Good effort!' : '⚠️ Can be improved'}</div>
+    Your answer uses some good language. Here's the model Band 7 answer:<br>
+    <em style="color:var(--green)">"${ex.model}"</em><br><br>
+    Compare yours with the model. Focus on: specific data, accurate verbs, time references.
+  </div>`;
+  fb.style.display = 'block';
+  addXP(10);
+}
+
+function showRWModel(i) {
+  const fb = document.getElementById(`rw-feedback-${i}`);
+  fb.innerHTML = `<div class="feedback-box green"><div class="feedback-label">⭐ Model Band 7 Answer</div><em>"${rwData[i].model}"</em></div>`;
+  fb.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════
+//  OVERVIEW HINT
+// ═══════════════════════════════════════════════════════
+function showOverviewHint() {
+  document.getElementById('overview-hint').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════
+function toggleTimer() {
+  if (state.timerRunning) {
+    clearInterval(state.timerInterval);
+    state.timerRunning = false;
+    document.getElementById('timer-btn').textContent = '▶ Resume Timer';
+  } else {
+    state.timerRunning = true;
+    document.getElementById('timer-btn').textContent = '⏸ Pause';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      if (state.timerSeconds <= 0) {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        document.getElementById('timer-display').textContent = '00:00';
+        document.getElementById('timer-btn').textContent = '✅ Time Up!';
+        showToast('Time is up! Submit your answer.', '⏰');
+        return;
+      }
+      const m = Math.floor(state.timerSeconds / 60).toString().padStart(2,'0');
+      const s = (state.timerSeconds % 60).toString().padStart(2,'0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      if (state.timerSeconds === 300) showToast('5 minutes remaining!', '⚠️');
+    }, 1000);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  WORD COUNT
+// ═══════════════════════════════════════════════════════
+function countWords(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+function setupWordCount(textareaId, displayId) {
+  const ta = document.getElementById(textareaId);
+  const disp = document.getElementById(displayId);
+  if (!ta || !disp) return;
+  ta.addEventListener('input', () => {
+    const wc = countWords(ta.value);
+    disp.textContent = `${wc} words`;
+    disp.style.color = wc >= 150 ? 'var(--green)' : wc >= 100 ? 'var(--amber)' : 'var(--muted)';
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  PROGRESS BARS
+// ═══════════════════════════════════════════════════════
+function renderProgressBars() {
+  const el = document.getElementById('error-progress-bars');
+  if (!el) return;
+  const data = [
+    { name:'Subject+Verb errors', before:90, after:45 },
+    { name:'Wrong vocabulary', before:80, after:40 },
+    { name:'Tense errors', before:75, after:35 },
+    { name:'Article errors', before:60, after:30 },
+    { name:'Preposition errors', before:55, after:25 },
+  ];
+  el.innerHTML = data.map(d => `
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;justify-content:space-between">
+        <span>${d.name}</span>
+        <span style="color:var(--green);font-size:11px">↓ ${d.before - d.after}% improvement</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span style="font-size:10px;color:var(--muted);width:35px">Before</span>
+        <div class="progress-bar" style="flex:1"><div class="progress-fill red" style="width:${d.before}%"></div></div>
+        <span style="font-size:11px;color:var(--red);width:30px">${d.before}%</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+        <span style="font-size:10px;color:var(--muted);width:35px">After</span>
+        <div class="progress-bar" style="flex:1"><div class="progress-fill green" style="width:${d.after}%"></div></div>
+        <span style="font-size:11px;color:var(--green);width:30px">${d.after}%</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  AI FEEDBACK (Anthropic API)
+// ═══════════════════════════════════════════════════════
+async function getAIFeedback(type) {
+  const configs = {
+    overview: { textId:'overview-answer', feedbackId:'overview-feedback', context:'IELTS Task 1 overview sentence (2-3 sentences, no specific numbers, general trends only)' },
+    linegraph: { textId:'lg-answer', feedbackId:'lg-feedback', context:'IELTS Task 1 line graph response (social media usage, UK, 2010-2022)' },
+    barchart: { textId:'bc-answer', feedbackId:'bc-feedback', context:'IELTS Task 1 bar chart response (internet usage, 5 countries, 2005 and 2015)' },
+    piechart: { textId:'pc-answer', feedbackId:'pc-feedback', context:'IELTS Task 1 pie chart response (student free time, UK university, 2000 and 2020)' },
+    table: { textId:'tb-answer', feedbackId:'tb-feedback', context:'IELTS Task 1 table response (average monthly salary, 5 countries, 2010 and 2020)' },
+    mixed: { textId:'mixed-answer', feedbackId:'mixed-feedback', context:'IELTS Task 1 mixed task response (working hours + productivity, 4 European countries, 1990-2020)' }
+  };
+
+  const cfg = configs[type];
+  if (!cfg) return;
+
+  const text = document.getElementById(cfg.textId)?.value?.trim();
+  if (!text || text.length < 30) {
+    showToast('Please write at least 2-3 sentences first!', '⚠️');
+    return;
+  }
+
+  const feedbackEl = document.getElementById(cfg.feedbackId);
+  feedbackEl.style.display = 'block';
+  feedbackEl.innerHTML = `<div class="feedback-box"><div class="ai-loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="margin-left:4px">AI is analysing your writing...</span></div></div>`;
+
+  const systemPrompt = `You are an expert IELTS examiner specialising in Writing Task 1. 
+The student is Rustam, an Uzbek speaker preparing for IELTS. His current level is Band 4-4.5.
+His key weaknesses are:
+1. Missing subject+verb (writes sentences with no main verb)
+2. No overview or weak overview
+3. Wrong tense (uses present simple instead of past simple)
+4. Wrong vocabulary: "amount" instead of "proportion", "go up/down" instead of "rose/fell", "percentage" as a number
+5. Singular/plural confusion: "industries" when meaning one industry/sector
+6. Article errors (missing "the")
+7. Wrong prepositions ("on 50%" instead of "at 50%", "from between" instead of "between")
+8. Personal opinions in Task 1 (never allowed)
+
+Context: ${cfg.context}
+
+Provide feedback in this EXACT format:
+**Estimated Band Score: X.X**
+
+**✅ What you did well:**
+- [2-3 specific positives]
+
+**❌ Mistakes to fix:**
+- [list ONLY mistakes matching Rustam's known weaknesses, with corrections]
+
+**📝 One key sentence to improve:**
+Original: "[quote from their text]"
+Better: "[corrected version]"
+
+**🎯 Next steps:**
+[1-2 specific actions to improve]
+
+Keep your response concise and encouraging. Don't overwhelm. Focus on their biggest errors.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: `Here is my IELTS Task 1 writing:\n\n${text}` }]
+      })
+    });
+
+    const data = await response.json();
+    
+    if (data.error) throw new Error(data.error.message);
+    
+    const raw = data.content?.[0]?.text || 'No response received.';
+    
+    // Format the markdown-ish response into HTML
+    const formatted = raw
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n- /g, '<br>• ')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+
+    // Extract band score for color
+    const bandMatch = raw.match(/Band Score:\s*([\d.]+)/i);
+    const band = bandMatch ? parseFloat(bandMatch[1]) : 0;
+    const color = band >= 7 ? 'green' : band >= 6 ? 'amber' : 'red';
+
+    feedbackEl.innerHTML = `<div class="feedback-box ${color}">
+      <div class="feedback-label">🤖 AI Examiner Feedback</div>
+      ${formatted}
+    </div>`;
+    
+    addXP(30);
+    showToast('AI feedback received! +30 XP', '🤖');
+  } catch (err) {
+    feedbackEl.innerHTML = `<div class="feedback-box red">
+      <div class="feedback-label">⚠️ Connection Issue</div>
+      Could not reach AI feedback service. Check your internet connection and try again.<br>
+      <small style="color:var(--muted)">${err.message}</small>
+    </div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  renderMistakeList();
+  renderVocab();
+  renderEC();
+  renderFG();
+  renderRW();
+  renderProgressBars();
+  setupWordCount('lg-answer', 'lg-wordcount');
+  setupWordCount('bc-answer', 'bc-wordcount');
+  setupWordCount('mixed-answer', 'mixed-wordcount');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
